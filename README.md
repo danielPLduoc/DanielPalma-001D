@@ -2,3 +2,4 @@
 ## 21.866.878-k
 ### da.palmal@duocuc.cl
 ### danielPLduoc
+### En documentacion dejo el diagrama de mi modelo
