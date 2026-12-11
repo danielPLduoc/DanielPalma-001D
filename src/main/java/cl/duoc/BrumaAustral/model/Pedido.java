@@ -6,13 +6,11 @@ public class Pedido {
     private String codigoPedido;
     private String estado;
     private List<Cafe> listCafe;
-    private Cliente cliente;
 
-    public Pedido(String codigoPedido, List<Cafe> listCafe, Cliente cliente) {
+    public Pedido(String codigoPedido, List<Cafe> listCafe) {
         this.codigoPedido = codigoPedido(codigoPedido);
         this.estado="Recibido";
         this.setListCafe(listCafe);
-        this.setCliente(cliente);
     }
     public String getCodigoPedido() {
         return codigoPedido;
@@ -50,6 +48,11 @@ public class Pedido {
                     if (getEstado().equals("Listo")){
                         this.estado = "Entregado";
                     }
+                    else  {
+                        if (getEstado().equals("Entregado")){
+                            throw  new IllegalArgumentException("El estado Entregado no se puede modificar");
+                        }
+                    }
                 }
             }
         }
@@ -60,20 +63,24 @@ public class Pedido {
     }
 
     public void setListCafe(List<Cafe> listCafe) {
-        if (listCafe == null) {
+        if (listCafe == null || getEstado().equals("Entregado")) {
             throw   new IllegalArgumentException("La lista esta vacia");
         }
         this.listCafe = listCafe;
     }
-
-    public Cliente getCliente() {
-        return cliente;
-    }
-
-    public void setCliente(Cliente cliente) {
-        if (cliente == null) {
-            throw  new IllegalArgumentException("La cliente esta vacia");
+    public int valorTotal() {
+        int total = 0;
+        for (Cafe cafe : listCafe) {
+            total += cafe.valorCalculado();
         }
-        this.cliente = cliente;
+        return total;
+    }
+    public boolean esModificable() {
+        if (!getEstado().equals("Entregado")) {
+            return true;
+        }
+        else {
+            return false;
+        }
     }
 }
