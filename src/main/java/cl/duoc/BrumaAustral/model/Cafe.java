@@ -1,6 +1,5 @@
 package cl.duoc.BrumaAustral.model;
 
-import java.util.ArrayList;
 import java.util.List;
 public abstract class Cafe {
     private String nombreCafe;

@@ -1,5 +1,6 @@
 package cl.duoc.BrumaAustral.model;
 
+import java.util.ArrayList;
 import java.util.List;
 
 public class Cliente {
@@ -9,12 +10,12 @@ public class Cliente {
     private String correoElectronico;
     private List<Pedido> pedidos;
 
-    public Cliente(String nombre, String rut, int telefono, String correoElectronico, List<Pedido> pedidos) {
+    public Cliente(String nombre, String rut, int telefono, String correoElectronico) {
         this.setNombre(nombre);
         this.setRut(rut);
         this.setTelefono(telefono);
         this.setCorreoElectronico(correoElectronico);
-        this.setPedidos(pedidos);
+        this.pedidos = new ArrayList<>();
     }
 
     public String getNombre() {
@@ -67,8 +68,14 @@ public class Cliente {
 
     public void setPedidos(List<Pedido> pedidos) {
         if(pedidos == null){
+            throw  new IllegalArgumentException("La lista de pedidos del cliente es null");
+        }
+        this.pedidos = pedidos;
+    }
+    public void agregarPedido(Pedido pedido) {
+        if(pedido == null){
             throw  new IllegalArgumentException("El pedido del cliente es null");
         }
-        else this.pedidos = pedidos;
+        else this.pedidos.add(pedido);
     }
 }
