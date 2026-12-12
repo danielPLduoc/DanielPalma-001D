@@ -8,19 +8,19 @@
 
 <AnchorPane prefHeight="400.0" prefWidth="600.0" style="-fx-background-color: #fff8f5;" xmlns="http://javafx.com/javafx/17.0.12" xmlns:fx="http://javafx.com/fxml/1" fx:controller="cl.duoc.BrumaAustral.controller.vistaPrincipalController">
    <children>
-      <BorderPane layoutX="99.0" layoutY="62.0" opacity="0.0" prefHeight="286.0" prefWidth="394.0" style="-fx-background-color: #ffffff; -fx-background-radius: 20;">
+      <BorderPane fx:id="paneMenu" layoutX="99.0" layoutY="62.0" opacity="0.0" prefHeight="286.0" prefWidth="394.0" style="-fx-background-color: #ffffff; -fx-background-radius: 20;">
          <center>
             <VBox alignment="CENTER" prefHeight="206.0" prefWidth="213.0" spacing="20.0" BorderPane.alignment="CENTER">
                <children>
-                  <Button mnemonicParsing="false" style="-fx-background-color: #42240d;" text="Crear pedido" textFill="WHITE">
+                  <Button fx:id="btnCrearPedido" mnemonicParsing="false" onAction="#irCrearPedido" style="-fx-background-color: #42240d;" text="Crear pedido" textFill="WHITE">
                      <font>
                         <Font name="Arial Black" size="12.0" />
                      </font></Button>
-                  <Button mnemonicParsing="false" style="-fx-background-color: #000000;" text="Crear Cliente" textFill="WHITE">
+                  <Button fx:id="btnCrearCliente" mnemonicParsing="false" onAction="#irCrearCliente" style="-fx-background-color: #000000;" text="Crear Cliente" textFill="WHITE">
                      <font>
                         <Font name="Arial Black" size="12.0" />
                      </font></Button>
-                  <Button mnemonicParsing="false" style="-fx-background-color: #ffffff; -fx-border-color: #000000;" text="Ver tabla de pedidos" />
+                  <Button fx:id="btnVerPedidos" mnemonicParsing="false" onAction="#irAVerPedidos" style="-fx-background-color: #ffffff; -fx-border-color: #000000;" text="Ver tabla de pedidos" />
                </children>
                <cursor>
                   <Cursor fx:constant="DEFAULT" />
@@ -44,7 +44,7 @@
          <right>
             <VBox alignment="BOTTOM_CENTER" prefHeight="181.0" prefWidth="65.0" spacing="20.0" BorderPane.alignment="CENTER">
                <children>
-                  <Button alignment="BOTTOM_CENTER" mnemonicParsing="false" style="-fx-background-color: #f6dac9; -fx-border-color: #000000;" text="Salir">
+                  <Button fx:id="btnSalir" alignment="BOTTOM_CENTER" mnemonicParsing="false" onAction="#salir" style="-fx-background-color: #f6dac9; -fx-border-color: #000000;" text="Salir">
                      <font>
                         <Font name="Arial Rounded MT Bold" size="12.0" />
                      </font>
@@ -59,7 +59,7 @@
             <TextArea prefHeight="206.0" prefWidth="110.0" style="-fx-background-color: #f6e4c6;" text="Recordatorio se debe de crear el cliente de su pedido si es que este no esta registrado" wrapText="true" BorderPane.alignment="CENTER" />
          </left>
       </BorderPane>
-      <AnchorPane prefHeight="373.0" prefWidth="586.0">
+      <AnchorPane fx:id="paneCrearPedido" prefHeight="373.0" prefWidth="586.0">
          <children>
             <VBox layoutX="15.0" prefHeight="373.0" prefWidth="408.0">
                <children>
@@ -77,7 +77,7 @@
                                     <Insets left="10.0" />
                                  </VBox.margin>
                               </Label>
-                              <TextField prefHeight="25.0" prefWidth="124.0" promptText="CAF-XXXX" style="-fx-background-color: #f6dac9;">
+                              <TextField fx:id="txtCodigoPedido" prefHeight="25.0" prefWidth="124.0" promptText="CAF-XXXX" style="-fx-background-color: #f6dac9;">
                                  <VBox.margin>
                                     <Insets left="10.0" />
                                  </VBox.margin>
@@ -87,7 +87,7 @@
                         <VBox alignment="CENTER_LEFT" prefHeight="74.0" prefWidth="186.0" spacing="10.0">
                            <children>
                               <Label text="Rut Cliente" />
-                              <TextField />
+                              <TextField fx:id="txtRutClientePedido" onAction="#buscarCliente" prefHeight="25.0" prefWidth="124" promptText="12.345.678-0" style="-fx-background-color: #ffffff; -fx-border-color: #000000;" />
                            </children>
                         </VBox>
                      </children>
@@ -97,17 +97,17 @@
                   </HBox>
                   <HBox alignment="CENTER" prefHeight="54.0" prefWidth="421.0" spacing="20.0">
                      <children>
-                        <Button mnemonicParsing="false" style="-fx-background-color: #42240d;" text="Cafe en grano" textFill="WHITE">
+                        <Button fx:id="btnTipoGrano" mnemonicParsing="false" onAction="#seleccionarGrano" style="-fx-background-color: #42240d;" text="Cafe en grano" textFill="WHITE">
                            <font>
                               <Font name="Arial Black" size="12.0" />
                            </font>
                         </Button>
-                        <Button mnemonicParsing="false" style="-fx-background-color: #000000;" text="Cafe molido" textFill="WHITE">
+                        <Button fx:id="btnTipoMolido" mnemonicParsing="false" onAction="#seleccionarMolido" style="-fx-background-color: #000000;" text="Cafe molido" textFill="WHITE">
                            <font>
                               <Font name="Arial Black" size="12.0" />
                            </font>
                         </Button>
-                        <Button mnemonicParsing="false" style="-fx-background-color: #ffffff; -fx-border-color: #42240d;" text="Cafe capsula" textFill="#42240d">
+                        <Button fx:id="btnTipoCapsula" mnemonicParsing="false" onAction="#seleccionarCapsula" style="-fx-background-color: #ffffff; -fx-border-color: #42240d;" text="Cafe capsula" textFill="#42240d">
                            <font>
                               <Font name="Arial Black" size="12.0" />
                            </font>
@@ -119,11 +119,11 @@
                         <VBox prefHeight="130.0" prefWidth="196.0">
                            <children>
                               <Label text="Nombre Cafe" />
-                              <TextField />
+                              <TextField fx:id="txtNombreCafe" />
                               <Label text="Intensidad" />
-                              <TextField />
-                              <Label text="Peso en gramos" />
-                              <TextField />
+                              <TextField fx:id="txtIntensidad" />
+                              <Label fx:id="lblCampoCantidad" text="Peso en gramos" />
+                              <TextField fx:id="txtCantidad" />
                            </children>
                            <HBox.margin>
                               <Insets left="10.0" top="10.0" />
@@ -132,10 +132,10 @@
                         <VBox prefHeight="147.0" prefWidth="215.0">
                            <children>
                               <Label text="Origen" />
-                              <ComboBox prefHeight="25.0" prefWidth="202.0" />
-                              <Label text="Nivel de tueste" />
-                              <ComboBox prefHeight="25.0" prefWidth="203.0" />
-                              <Button mnemonicParsing="false" style="-fx-background-color: #ffffff; -fx-border-color: #000000; -fx-background-radius: 20; -fx-border-radius: 20;" text="Agregar al pedido">
+                              <ComboBox fx:id="cmbOrigen" prefHeight="25.0" prefWidth="202.0" />
+                              <Label fx:id="lblCampoOpcion" text="Nivel de tueste" />
+                              <ComboBox fx:id="cmbOpcion" prefHeight="25.0" prefWidth="203.0" />
+                              <Button fx:id="btnAgregarCafe" mnemonicParsing="false" onAction="#agregarCafe" style="-fx-background-color: #ffffff; -fx-border-color: #000000; -fx-background-radius: 20; -fx-border-radius: 20;" text="Agregar al pedido">
                                  <VBox.margin>
                                     <Insets left="50.0" top="15.0" />
                                  </VBox.margin>
@@ -149,12 +149,12 @@
                   </HBox>
                   <HBox alignment="CENTER" prefHeight="50.0" prefWidth="421.0" spacing="153.0">
                      <children>
-                        <Button mnemonicParsing="false" prefHeight="27.0" prefWidth="125.0" style="-fx-background-color: #ffffff; -fx-border-color: #42240d;" text="Volver al menu">
+                        <Button fx:id="btnVolverMenuPedido" mnemonicParsing="false" onAction="#volverMenuPedido" prefHeight="27.0" prefWidth="125.0" style="-fx-background-color: #ffffff; -fx-border-color: #42240d;" text="Volver al menu">
                            <font>
                               <Font name="Arial Black" size="11.0" />
                            </font>
                         </Button>
-                        <Button mnemonicParsing="false" prefHeight="25.0" prefWidth="122.0" style="-fx-background-color: #42240d;" text="guardar pedido" textFill="WHITE">
+                        <Button fx:id="btnGuardarPedido" mnemonicParsing="false" onAction="#guardarPedido" prefHeight="25.0" prefWidth="122.0" style="-fx-background-color: #42240d;" text="guardar pedido" textFill="WHITE">
                            <font>
                               <Font name="Arial Black" size="12.0" />
                            </font>
@@ -163,23 +163,23 @@
                   </HBox>
                </children>
             </VBox>
-            <ListView layoutX="433.0" layoutY="61.0" prefHeight="200.0" prefWidth="150.0" />
+            <ListView fx:id="lvCafePedido" layoutX="433.0" layoutY="61.0" prefHeight="200.0" prefWidth="150.0" />
             <Label layoutX="463.0" layoutY="31.0" text="Cafes del pedido">
                <font>
                   <Font name="Arial Bold" size="13.0" />
                </font>
             </Label>
-            <TextArea layoutX="431.0" layoutY="264.0" prefHeight="100.0" prefWidth="150.0" promptText="Error Area" />
+            <TextArea fx:id="txtAreaErrores" layoutX="431.0" layoutY="264.0" prefHeight="100.0" prefWidth="150.0" promptText="Error Area" />
          </children>
       </AnchorPane>
-      <AnchorPane opacity="0.0" prefHeight="400.0" prefWidth="600.0">
+      <AnchorPane fx:id="paneCrearCliente" opacity="0.0" prefHeight="400.0" prefWidth="600.0">
          <children>
-            <Button layoutX="462.0" layoutY="362.0" mnemonicParsing="false" style="-fx-background-color: #42240d;" text="guardar cliente" textFill="WHITE">
+            <Button fx:id="btnGuardarCliente" layoutX="462.0" layoutY="362.0" mnemonicParsing="false" onAction="#guardarCliente" style="-fx-background-color: #42240d;" text="guardar cliente" textFill="WHITE">
                <font>
                   <Font name="Arial Black" size="12.0" />
                </font>
             </Button>
-            <Button layoutX="23.0" layoutY="361.0" mnemonicParsing="false" style="-fx-background-color: #ffffff; -fx-border-color: #000000;" text="volver al menu">
+            <Button fx:id="btnVolverMenuCliente" layoutX="23.0" layoutY="361.0" mnemonicParsing="false" onAction="#volverMenuCliente" style="-fx-background-color: #ffffff; -fx-border-color: #000000;" text="volver al menu">
                <font>
                   <Font name="Arial Black" size="12.0" />
                </font>
@@ -201,13 +201,13 @@
                         <Insets top="20.0" />
                      </VBox.margin>
                   </Label>
-                  <TextField />
+                  <TextField fx:id="txtNombreCliente"/>
                   <Label text="Rut" />
-                  <TextField />
+                  <TextField fx:id="txtRutCliente"/>
                   <Label text="Telefono (9 digitos)" />
-                  <TextField />
+                  <TextField fx:id="txtTelefonoCliente"/>
                   <Label text="Correo electronico" />
-                  <TextField />
+                  <TextField fx:id="txtCorreoCliente"/>
                </children>
                <padding>
                   <Insets left="30.0" right="30.0" />
@@ -215,7 +215,7 @@
             </VBox>
          </children>
       </AnchorPane>
-      <AnchorPane opacity="0.0" prefHeight="400.0" prefWidth="600.0">
+      <AnchorPane fx:id="paneGestion" opacity="0.0" prefHeight="400.0" prefWidth="600.0">
          <children>
             <VBox alignment="CENTER" prefHeight="400.0" prefWidth="600.0">
                <children>
@@ -232,12 +232,12 @@
                         <Label text="Bruma Austral" />
                      </children>
                   </HBox>
-                  <TableView prefHeight="118.0" prefWidth="460.0" style="-fx-background-color: #ffffff; -fx-border-color: #efbc9b;">
+                  <TableView fx:id="tblPedidos" prefHeight="118.0" prefWidth="460.0" style="-fx-background-color: #ffffff; -fx-border-color: #efbc9b;">
                     <columns>
-                      <TableColumn prefWidth="87.0" style="-fx-background-color: #efbc9b;" text="Codigo" />
-                      <TableColumn minWidth="0.0" prefWidth="185.0" style="-fx-background-color: #efbc9b;" text="Rut Cliente" />
-                        <TableColumn prefWidth="86.0" style="-fx-background-color: #efbc9b;" text="Estado" />
-                        <TableColumn prefWidth="101.0" style="-fx-background-color: #efbc9b;" text="Total" />
+                      <TableColumn fx:id="colCodigo" prefWidth="87.0" style="-fx-background-color: #efbc9b;" text="Codigo" />
+                      <TableColumn fx:id="colRutCliente" minWidth="0.0" prefWidth="185.0" style="-fx-background-color: #efbc9b;" text="Rut Cliente" />
+                        <TableColumn fx:id="colEstado" prefWidth="86.0" style="-fx-background-color: #efbc9b;" text="Estado" />
+                        <TableColumn fx:id="colTotal" prefWidth="101.0" style="-fx-background-color: #efbc9b;" text="Total" />
                     </columns>
                      <VBox.margin>
                         <Insets left="70.0" right="70.0" />
@@ -256,7 +256,7 @@
                      <children>
                         <HBox alignment="CENTER_LEFT" prefHeight="35.0" prefWidth="430.0" spacing="100.0">
                            <children>
-                              <Button mnemonicParsing="false" style="-fx-background-color: #ffffff; -fx-border-color: #000000; -fx-border-radius: 20;" text="Editar pedido seleccionado" textFill="#42240d">
+                              <Button fx:id="btnEditarPedido" mnemonicParsing="false" onAction="#editarPedido" style="-fx-background-color: #ffffff; -fx-border-color: #000000; -fx-border-radius: 20;" text="Editar pedido seleccionado" textFill="#42240d">
                                  <font>
                                     <Font name="Arial Bold" size="12.0" />
                                  </font>
@@ -264,52 +264,52 @@
                                     <Insets bottom="5.0" />
                                  </HBox.margin>
                               </Button>
-                              <Label style="-fx-background-color: #efbc9b; -fx-background-radius: 20;" text="  pedido Seleccionado  " />
+                              <Label fx:id="lblPedidoSeleccionado" style="-fx-background-color: #efbc9b; -fx-background-radius: 20;" text="  pedido Seleccionado  " />
                            </children>
                            <VBox.margin>
                               <Insets left="10.0" right="10.0" top="5.0" />
                            </VBox.margin>
                         </HBox>
-                        <HBox alignment="CENTER" opacity="0.0" prefHeight="33.0" prefWidth="458.0" spacing="40.0">
+                        <HBox fx:id="hboxTipoEdicion" alignment="CENTER" opacity="0.0" prefHeight="33.0" prefWidth="458.0" spacing="40.0">
                            <children>
-                              <Button mnemonicParsing="false" style="-fx-background-color: #9a877c; -fx-border-color: #000000;" text="Cafe grano" textFill="WHITE" />
-                              <Button mnemonicParsing="false" style="-fx-background-color: #7e9ea1; -fx-border-color: #000000;" text="Cafe molido" textFill="WHITE" />
-                              <Button mnemonicParsing="false" style="-fx-background-color: #ffffff; -fx-border-color: #000000;" text="Capsulas" />
+                              <Button fx:id="btnEditarGrano" mnemonicParsing="false" onAction="#seleccionEditGrano" style="-fx-background-color: #9a877c; -fx-border-color: #000000;" text="Cafe grano" textFill="WHITE" />
+                              <Button fx:id="btnEditarMolido" mnemonicParsing="false" onAction="#seleccionEditMolido" style="-fx-background-color: #7e9ea1; -fx-border-color: #000000;" text="Cafe molido" textFill="WHITE" />
+                              <Button fx:id="btnEditarCapsulas" mnemonicParsing="false" onAction="#seleccionEditCapsula" style="-fx-background-color: #ffffff; -fx-border-color: #000000;" text="Capsulas" />
                            </children>
                            <VBox.margin>
                               <Insets bottom="5.0" />
                            </VBox.margin>
                         </HBox>
-                        <HBox alignment="CENTER" opacity="0.0" prefHeight="134.0" prefWidth="458.0" spacing="20.0">
+                        <HBox fx:id="hboxDeEdicion" alignment="CENTER" opacity="0.0" prefHeight="134.0" prefWidth="458.0" spacing="20.0">
                            <children>
                               <VBox prefHeight="92.0" prefWidth="219.0">
                                  <children>
-                                    <TextField promptText="Nombre cafe" />
-                                    <TextField promptText="Intensidad" />
-                                    <ComboBox prefHeight="25.0" prefWidth="218.0" promptText="origen" />
-                                    <TextField promptText="Cafe ?" />
-                                    <ComboBox prefHeight="25.0" prefWidth="219.0" promptText="cafe?" />
+                                    <TextField fx:id="txtEditarNombre" promptText="Nombre cafe" />
+                                    <TextField fx:id="txtEditarIntensidad" promptText="Intensidad" />
+                                    <ComboBox fx:id="cmbEditarOrigen" prefHeight="25.0" prefWidth="218.0" promptText="origen" />
+                                    <TextField fx:id="txtEditarCantidad" promptText="Cafe ?" />
+                                    <ComboBox fx:id="cmbEditarOpcion" prefHeight="25.0" prefWidth="219.0" promptText="cafe?" />
                                  </children>
                                  <HBox.margin>
                                     <Insets left="20.0" top="5.0" />
                                  </HBox.margin></VBox>
                               <VBox alignment="CENTER" prefHeight="140.0" prefWidth="170.0" spacing="10.0">
                                  <children>
-                                    <Button mnemonicParsing="false" style="-fx-background-color: #42240d;" text="Modificar/agregar" textFill="WHITE">
+                                    <Button fx:id="btnModificarOAgregar" mnemonicParsing="false" onAction="#modificarOAgregar" style="-fx-background-color: #42240d;" text="Modificar/agregar" textFill="WHITE">
                                        <font>
                                           <Font name="Arial Black" size="12.0" />
                                        </font>
                                     </Button>
-                                    <Button mnemonicParsing="false" style="-fx-background-color: #ffdad6; -fx-border-color: #000000;" text="volver ">
+                                    <Button fx:id="btnVolverEdicion" mnemonicParsing="false" onAction="#volverEdicion" style="-fx-background-color: #ffdad6; -fx-border-color: #000000;" text="volver ">
                                        <font>
                                           <Font name="Arial Black" size="12.0" />
                                        </font>
                                     </Button>
                                     <VBox alignment="CENTER" prefHeight="200.0" prefWidth="100.0" spacing="3.0">
                                        <children>
-                                          <Button mnemonicParsing="false" style="-fx-background-color: #9a877c;" text="Eliminar Grano" />
-                                          <Button mnemonicParsing="false" style="-fx-background-color: #7e9ea1;" text="Eliminar Molido" />
-                                          <Button mnemonicParsing="false" style="-fx-background-color: #ffffff; -fx-border-color: #000000;" text="Eliminar Capsulas" />
+                                          <Button fx:id="btnEliminarGrano" mnemonicParsing="false" onAction="#eliminarGrano" style="-fx-background-color: #9a877c;" text="Eliminar Grano" />
+                                          <Button fx:id="btnEliminarMolido" mnemonicParsing="false" onAction="#eliminarMolido" style="-fx-background-color: #7e9ea1;" text="Eliminar Molido" />
+                                          <Button fx:id="btnEliminarCapsula" mnemonicParsing="false" onAction="#eliminarCapsula" style="-fx-background-color: #ffffff; -fx-border-color: #000000;" text="Eliminar Capsulas" />
                                        </children>
                                     </VBox>
                                  </children>
@@ -323,19 +323,19 @@
                   </VBox>
                </children>
             </VBox>
-            <AnchorPane opacity="0.0" prefHeight="400.0" prefWidth="600.0">
+            <AnchorPane fx:id="paneSeleccionCafe" opacity="0.0" prefHeight="400.0" prefWidth="600.0">
                <children>
-                  <ListView layoutX="75.0" layoutY="35.0" opacity="0.0" prefHeight="107.0" prefWidth="305.0" />
-                  <Button layoutX="407.0" layoutY="75.0" mnemonicParsing="false" style="-fx-background-color: #ffffff; -fx-border-color: #ff0000;" text="cancelar edicion" />
+                  <ListView fx:id="lvCafesEdiciones" layoutX="75.0" layoutY="35.0" opacity="0.0" prefHeight="107.0" prefWidth="305.0" />
+                  <Button fx:id="btnCancelarEdicion" layoutX="407.0" layoutY="75.0" mnemonicParsing="false" onAction="#cancelarEdicion" style="-fx-background-color: #ffffff; -fx-border-color: #ff0000;" text="cancelar edicion" />
                </children>
             </AnchorPane>
-            <Button layoutX="539.0" layoutY="346.0" mnemonicParsing="false" style="-fx-background-color: #ff6a6a; -fx-border-color: #000000;" text="Menu" />
-            <AnchorPane layoutX="76.0" layoutY="203.0" prefHeight="182.0" prefWidth="447.0">
+            <Button fx:id="btnMenuGestion" layoutX="539.0" layoutY="346.0" mnemonicParsing="false" onAction="#volverMenuGestion" style="-fx-background-color: #ff6a6a; -fx-border-color: #000000;" text="Menu" />
+            <AnchorPane fx:id="paneAcciones" layoutX="76.0" layoutY="203.0" prefHeight="182.0" prefWidth="447.0">
                <children>
                   <HBox alignment="CENTER" layoutY="61.0" prefHeight="100.0" prefWidth="447.0" spacing="50.0">
                      <children>
-                        <Button mnemonicParsing="false" text="Avanzar Estado" />
-                        <Button mnemonicParsing="false" text="Eliminar Pedido" />
+                        <Button fx:id="btnAvanzarEstado" mnemonicParsing="false" onAction="#avanzarPedido" text="Avanzar Estado" />
+                        <Button fx:id="btnEliminarPedido" mnemonicParsing="false" onAction="#eliminarPedido" text="Eliminar Pedido" />
                      </children>
                   </HBox>
                   <Label layoutX="106.0" layoutY="36.0" prefHeight="21.0" prefWidth="254.0" text="selecciona que hacer con el pedido">

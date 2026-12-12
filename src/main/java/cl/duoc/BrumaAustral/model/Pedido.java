@@ -107,7 +107,7 @@ public class Pedido {
     }
 
     public void setCliente(Cliente cliente) {
-        if (cliente == null) {
+        if (cliente == null || !esModificable()) {
             throw new IllegalArgumentException("El cliente ingresado no puede ser null");
         }
         this.cliente = cliente;
