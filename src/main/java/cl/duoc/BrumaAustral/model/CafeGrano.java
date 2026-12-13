@@ -5,6 +5,7 @@ import java.util.List;
 public class CafeGrano extends Cafe implements Comportamiento {
     private String nivelTueste;
     private int pesoEnGramos;
+    public static final List<String>  TIPOSTUESTE= List.of("claro", "medio", "oscuro");
     public CafeGrano(String nombreCafe, String origen, int intensidad, String nivelTueste, int pesoEnGramos) {
         super(nombreCafe, origen, intensidad);
         this.setNivelTueste(nivelTueste);
@@ -17,8 +18,7 @@ public class CafeGrano extends Cafe implements Comportamiento {
 
     public void setNivelTueste(String nivelTueste) {
         if (nivelTueste != null) {
-            List<String> tiposTueste = List.of("claro", "medio", "oscuro");
-            boolean existe = tiposTueste.contains(nivelTueste);
+            boolean existe = TIPOSTUESTE.contains(nivelTueste);
             if (!existe) {
                 throw new IllegalArgumentException("El tipo de tueste del cafe es invalido");
             }

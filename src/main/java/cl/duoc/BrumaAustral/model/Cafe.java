@@ -5,6 +5,8 @@ public abstract class Cafe {
     private String nombreCafe;
     private String origen;
     private int intensidad;
+    // solo se pueden usar estos origenes segun el enunciado
+    public static final List<String> ORIGENES = List.of("Colombia", "Brasil", "Etiopía", "Perú", "Guatemala");
 
     public Cafe(String nombreCafe, String origen, int intensidad) {
         this.setNombreCafe(nombreCafe);
@@ -32,8 +34,7 @@ public abstract class Cafe {
     public void setOrigen(String origen) {
         //, origen (Colombia, Brasil, Etiopía, Perú o Guatemala)
         if (origen != null) {
-            List<String> origenes = List.of("Colombia","Brasil","Etiopía","Perú","Guatemala");
-            boolean existe = origenes.contains(origen);
+            boolean existe = ORIGENES.contains(origen);
             if (!existe) {
                 throw new IllegalArgumentException("El origen del cafe es invalido");
             }
@@ -60,4 +61,9 @@ public abstract class Cafe {
         }
     }
     public abstract int valorCalculado();
+    @Override
+    public String toString() {
+        return getClass().getSimpleName() + ": " + getNombreCafe() + " (" + getOrigen() + ") - $"
+                + String.format("%,d", valorCalculado());
+    }
 }

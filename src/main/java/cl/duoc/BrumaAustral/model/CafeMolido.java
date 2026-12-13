@@ -5,6 +5,7 @@ import java.util.List;
 public class CafeMolido extends Cafe implements Comportamiento{
     private int cantidadBolsas;
     private String tipoMolienda;
+    public static final List<String>  TIPOSMOLIDO= List.of("espresso", "filtrado", "prensa francesa", "moka");
     public CafeMolido(String nombreCafe, String origen, int intensidad, int cantidadBolsas, String tipoMolienda) {
         super(nombreCafe, origen, intensidad);
         this.setCantidadBolsas(cantidadBolsas);
@@ -29,8 +30,7 @@ public class CafeMolido extends Cafe implements Comportamiento{
 
     public void setTipoMolienda(String tipoMolienda) {
         if (tipoMolienda != null) {
-            List<String> tipos = List.of("espresso", "filtrado", "prensa francesa", "moka");
-            boolean existe = tipos.contains(tipoMolienda);
+            boolean existe = TIPOSMOLIDO.contains(tipoMolienda);
             if (!existe) {
                 throw new IllegalArgumentException("El tipo de molienda es invalido");
             }

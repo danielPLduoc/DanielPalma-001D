@@ -33,12 +33,7 @@ public class Cliente {
         return rut;
     }
 
-    public void setRut(String rut) {
-        if(rut == null || rut.isEmpty()){
-            throw  new IllegalArgumentException("El rut del cliente es null");
-        }
-        else this.rut = rut;
-    }
+
 
     public int getTelefono() {
         return telefono;
@@ -77,5 +72,46 @@ public class Cliente {
             throw  new IllegalArgumentException("El pedido del cliente es null");
         }
         else this.pedidos.add(pedido);
+    }
+
+
+    public void setRut(String rut) {
+        if(rut == null || rut.isEmpty()){
+            throw  new IllegalArgumentException("El rut del cliente es null");
+        }
+        else{
+            if(validarRut(rut)){
+                rut = limpiarRut(rut);
+                this.rut=rut;
+            }
+        }
+
+    }
+
+    // metodo para validar el rut
+    public static boolean validarRut(String rut){
+        //limpio rut
+        rut = limpiarRut(rut);
+        if(rut.length() > 9 || rut.length() < 5){
+            throw  new IllegalArgumentException("El rut del cliente no es valido su tamaño es de= " + rut.length());
+        }
+        String numeros = "";
+        try {
+            int largoRut=rut.length();
+            numeros = rut.substring(0,(largoRut-1));
+            int numRut=Integer.parseInt(numeros);
+        }
+        catch (NumberFormatException e){
+            throw  new IllegalArgumentException("el rut no es valido se ingreso un valor erroneo en la seccion de los " +
+                    "numeros del rut =" + numeros);
+        }
+        return true;
+
+    }
+    public static String limpiarRut(String rut){
+        rut = rut.trim();
+        rut = rut.replace(".", "").toUpperCase();
+        rut = rut.replace("-", "");
+        return rut;
     }
 }

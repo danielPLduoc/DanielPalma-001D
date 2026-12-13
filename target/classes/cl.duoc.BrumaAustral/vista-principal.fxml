@@ -8,7 +8,7 @@
 
 <AnchorPane prefHeight="400.0" prefWidth="600.0" style="-fx-background-color: #fff8f5;" xmlns="http://javafx.com/javafx/17.0.12" xmlns:fx="http://javafx.com/fxml/1" fx:controller="cl.duoc.BrumaAustral.controller.vistaPrincipalController">
    <children>
-      <BorderPane fx:id="paneMenu" layoutX="99.0" layoutY="62.0" opacity="0.0" prefHeight="286.0" prefWidth="394.0" style="-fx-background-color: #ffffff; -fx-background-radius: 20;">
+      <BorderPane fx:id="paneMenu" layoutX="99.0" layoutY="62.0" prefHeight="286.0" prefWidth="394.0" style="-fx-background-color: #ffffff; -fx-background-radius: 20;">
          <center>
             <VBox alignment="CENTER" prefHeight="206.0" prefWidth="213.0" spacing="20.0" BorderPane.alignment="CENTER">
                <children>
@@ -59,7 +59,7 @@
             <TextArea prefHeight="206.0" prefWidth="110.0" style="-fx-background-color: #f6e4c6;" text="Recordatorio se debe de crear el cliente de su pedido si es que este no esta registrado" wrapText="true" BorderPane.alignment="CENTER" />
          </left>
       </BorderPane>
-      <AnchorPane fx:id="paneCrearPedido" opacity="0.0" prefHeight="373.0" prefWidth="586.0">
+      <AnchorPane fx:id="paneCrearPedido" prefHeight="373.0" prefWidth="586.0">
          <children>
             <VBox layoutX="15.0" prefHeight="373.0" prefWidth="408.0">
                <children>
@@ -169,10 +169,10 @@
                   <Font name="Arial Bold" size="13.0" />
                </font>
             </Label>
-            <TextArea fx:id="txtAreaErrores" layoutX="431.0" layoutY="264.0" prefHeight="100.0" prefWidth="150.0" promptText="Error Area" />
+            <TextArea fx:id="txtAreaErrores" layoutX="431.0" layoutY="264.0" prefHeight="100.0" prefWidth="150.0" promptText="Error Area" wrapText="true" />
          </children>
       </AnchorPane>
-      <AnchorPane fx:id="paneCrearCliente" opacity="0.0" prefHeight="400.0" prefWidth="600.0">
+      <AnchorPane fx:id="paneCrearCliente" prefHeight="400.0" prefWidth="600.0">
          <children>
             <Button fx:id="btnGuardarCliente" layoutX="462.0" layoutY="362.0" mnemonicParsing="false" onAction="#guardarCliente" style="-fx-background-color: #42240d;" text="guardar cliente" textFill="WHITE">
                <font>
@@ -323,7 +323,7 @@
                   </VBox>
                </children>
             </VBox>
-            <AnchorPane fx:id="paneSeleccionCafe" opacity="0.0" prefHeight="400.0" prefWidth="600.0">
+            <AnchorPane fx:id="paneSeleccionCafe" prefHeight="400.0" prefWidth="600.0">
                <children>
                   <ListView fx:id="lvCafesEdiciones" layoutX="75.0" layoutY="35.0" opacity="0.0" prefHeight="107.0" prefWidth="305.0" />
                   <Button fx:id="btnCancelarEdicion" layoutX="407.0" layoutY="75.0" mnemonicParsing="false" onAction="#cancelarEdicion" style="-fx-background-color: #ffffff; -fx-border-color: #ff0000;" text="cancelar edicion" />

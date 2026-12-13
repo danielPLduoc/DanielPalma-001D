@@ -19,7 +19,7 @@ public class BrumaAustralRepository {
         if (cliente == null) {
             throw new IllegalArgumentException("el cliente no puede ser null");
         }
-        if (clienteDao.buscarPorRut(cliente.getRut()) != null) {
+        if (clienteDao.buscarPorRut(Cliente.limpiarRut(cliente.getRut())) != null) {
             throw new IllegalArgumentException("ya existe un cliente con el rut= " + cliente.getRut());
         }
         clienteDao.insertar(cliente);
@@ -29,7 +29,7 @@ public class BrumaAustralRepository {
         if (rut == null || rut.trim().isEmpty()) {
             throw new IllegalArgumentException("ingrese el rut del cliente");
         }
-        Cliente cliente = clienteDao.buscarPorRut(rut.trim());
+        Cliente cliente = clienteDao.buscarPorRut(Cliente.limpiarRut(rut));
         if (cliente == null) {
             throw new IllegalArgumentException("El cliente " + rut.trim() + " no esta registrado profavor cree el cliente o seleccione uno existente");
         }
@@ -45,7 +45,7 @@ public class BrumaAustralRepository {
         if (pedidoDao.existeCodigo(pedido.getCodigoPedido())) {
             throw new IllegalArgumentException("Ya existe un pedido con el codigo " + pedido.getCodigoPedido());
         }
-        if (clienteDao.buscarPorRut(pedido.getCliente().getRut()) == null) {
+        if (clienteDao.buscarPorRut(Cliente.limpiarRut(pedido.getCliente().getRut())) == null) {
             throw new IllegalArgumentException("El cliente del pedido no esta");
         }
         pedidoDao.insertar(pedido);

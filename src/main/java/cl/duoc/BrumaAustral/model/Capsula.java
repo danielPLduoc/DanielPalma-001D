@@ -5,6 +5,7 @@ import java.util.List;
 public class Capsula extends Cafe implements Comportamiento{
     private int cantidadCapsulas;
     private String compatibilidad;
+    public static final List<String>  TIPOSCAPSULA= List.of("Nespresso", "Dolce Gusto", "Compostable Pro");
     public Capsula(String nombreCafe, String origen, int intensidad, int cantidadCapsulas, String compatibilidad) {
         super(nombreCafe, origen, intensidad);
         this.setCantidadCapsulas(cantidadCapsulas);
@@ -29,8 +30,7 @@ public class Capsula extends Cafe implements Comportamiento{
 
     public void setCompatibilidad(String compatibilidad) {
         if (compatibilidad != null) {
-            List<String> tipos = List.of("Nespresso", "Dolce Gusto", "Compostable Pro");
-            boolean existe = tipos.contains(compatibilidad);
+            boolean existe = TIPOSCAPSULA.contains(compatibilidad);
             if (!existe) {
                 throw new IllegalArgumentException("El tipo de compatibilidad es invalido");
             }
