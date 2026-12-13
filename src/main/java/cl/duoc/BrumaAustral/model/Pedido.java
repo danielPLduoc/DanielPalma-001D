@@ -20,15 +20,14 @@ public class Pedido {
     public String getCodigoPedido() {
         return codigoPedido;
     }
-    //sobre carga de mi constructor para que en caso de que necesite instanciar mi objeto este pueda aceptar estado
+
+    //sobre carga de mi constructor para que en caso de que necesite instanciar mi objeto este pueda aceptar otro estado
     public Pedido(String codigoPedido, String estado, List<Cafe> listCafe, Cliente cliente) {
-        this.codigoPedido = codigoPedido;
+        this(codigoPedido, listCafe, cliente);
         if (estado == null || !List.of("Recibido", "En preparación", "Listo", "Entregado").contains(estado)) {
             throw new IllegalArgumentException("El estado del pedido es invalido");
         }
         this.estado = estado;
-        this.setListCafe(listCafe);
-        this.setCliente(cliente);
     }
     private final String codigoPedido(String codigoPedido) {
         if (codigoPedido == null ||  codigoPedido.isEmpty() || !codigoPedido.startsWith("CAF-")
