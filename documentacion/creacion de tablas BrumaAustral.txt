@@ -1,0 +1,35 @@
+CREATE DATABASE IF NOT EXISTS bruma_austral CHARACTER SET utf8mb4;
+USE bruma_austral;
+-- RC=recordatorio
+-- Clientes RC: el rut se guarda limpio sin guines ni puntos
+CREATE TABLE IF NOT EXISTS cliente (
+    rut      VARCHAR(12)  PRIMARY KEY,
+    nombre   VARCHAR(100) NOT NULL,
+    telefono INT          NOT NULL,
+    correo   VARCHAR(100) NOT NULL
+);
+
+-- Pedidos RC: el código siempre va a ser único eso lo maneje en el modelo 
+CREATE TABLE IF NOT EXISTS pedido (
+    codigo      VARCHAR(8)  PRIMARY KEY,
+    estado      VARCHAR(20) NOT NULL,
+    rut_cliente VARCHAR(12) NOT NULL,
+    FOREIGN KEY (rut_cliente) REFERENCES cliente(rut)
+);
+
+-- Cafés RC una sola tabla para cada café como en el taller de dinopark 
+CREATE TABLE IF NOT EXISTS cafe (
+    id              INT AUTO_INCREMENT PRIMARY KEY,
+    codigo_pedido   VARCHAR(8)  NOT NULL,
+    tipo            VARCHAR(10) NOT NULL,   -- grano, molido o capsula
+    nombre          VARCHAR(60) NOT NULL,
+    origen          VARCHAR(20) NOT NULL,
+    intensidad      INT         NOT NULL,
+    peso_gramos     INT         NULL,      
+    nivel_tueste    VARCHAR(10) NULL,       
+    cantidad_bolsas INT         NULL,     
+    tipo_molienda   VARCHAR(20) NULL,      
+    cantidad_cajas  INT         NULL,       
+    compatibilidad  VARCHAR(20) NULL,       
+    FOREIGN KEY (codigo_pedido) REFERENCES pedido(codigo) ON DELETE CASCADE
+);

@@ -2,6 +2,7 @@ package cl.duoc.BrumaAustral.controller;
 import cl.duoc.BrumaAustral.*;
 import cl.duoc.BrumaAustral.dao.*;
 import javafx.application.Platform;
+import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.event.ActionEvent;
@@ -17,9 +18,11 @@ import cl.duoc.BrumaAustral.model.*;
 import javafx.scene.layout.Pane;
 
 import java.sql.SQLException;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
 
 import static cl.duoc.BrumaAustral.model.Cliente.limpiarRut;
-import static cl.duoc.BrumaAustral.model.Cliente.validarRut;
 
 public class vistaPrincipalController {
     // menu principal
@@ -64,7 +67,7 @@ public class vistaPrincipalController {
     @FXML private TableColumn<Pedido, String> colCodigo;
     @FXML private TableColumn<Pedido, String> colRutCliente;
     @FXML private TableColumn<Pedido, String> colEstado;
-    @FXML private TableColumn<Pedido, Integer> colTotal;
+    @FXML private TableColumn<Pedido, String> colTotal;
     @FXML private Button btnEditarPedido;
     @FXML private Label lblPedidoSeleccionado;
     @FXML private HBox hboxTipoEdicion;
@@ -91,9 +94,15 @@ public class vistaPrincipalController {
     @FXML private Button btnEliminarPedido;
 
     private final BrumaAustralRepository repository = new BrumaAustralRepository(new ClienteDaoMySql(), new PedidoDaoMySql());
-    private String tipoSeleccionado = "grano";           // "grano", "molido" o "capsula"
-    private Cliente clienteSeleccionado = null;         // lo llenará buscarCliente
+    private String tipoSeleccionado = "grano";           // "grano", "molido", "capsula"
+    private Cliente clienteSeleccionado = null;         // lo llenara buscarCliente
     private final ObservableList<Cafe> cafesPedido = FXCollections.observableArrayList();
+    private final ObservableList<Pedido> pedidosTabla = FXCollections.observableArrayList();
+    private Pedido pedidoEnEdicion = null;
+    private Cafe cafeEnEdicion = null;            // el café elegido en la lista
+    private String tipoEdicion = "grano";
+    private final ObservableList<Cafe> cafesEdicion = FXCollections.observableArrayList();
+
 
     // initisializar
     public void initialize() {
@@ -107,7 +116,26 @@ public class vistaPrincipalController {
         cmbOrigen.getItems().addAll(Cafe.ORIGENES);
         cmbEditarOrigen.getItems().addAll(Cafe.ORIGENES);
         lvCafePedido.setItems(cafesPedido);
+
+        // manejo de la tabla
+        tblPedidos.setItems(pedidosTabla);
+
+        colCodigo.setCellValueFactory(fila -> new SimpleStringProperty(fila.getValue().getCodigoPedido()));
+        colRutCliente.setCellValueFactory(fila -> new SimpleStringProperty(fila.getValue().getCliente().getRut()));
+        colEstado.setCellValueFactory(fila -> new SimpleStringProperty(fila.getValue().getEstado()));
+        colTotal.setCellValueFactory(fila -> new SimpleStringProperty(String.format("$%,d", fila.getValue().valorTotal())));
+        btnEditarPedido.setDisable(true);
+        tblPedidos.getSelectionModel().selectedItemProperty().addListener(
+                (observable, anterior, seleccionado) -> actualizarPanelAcciones(seleccionado));
         prepararFormularioCafe("grano");
+        lvCafesEdiciones.setItems(cafesEdicion);
+
+        lvCafesEdiciones.getSelectionModel().selectedItemProperty().addListener(
+                (observable, anterior, seleccionado) -> {
+                    if (seleccionado != null) {
+                        cargarCafeEnFormulario(seleccionado);
+                    }
+                });
         mostrarPantalla(paneMenu);
     }
 
@@ -129,12 +157,13 @@ public class vistaPrincipalController {
 
     @FXML
     public void irCrearCliente(ActionEvent actionEvent) {
+
         mostrarPantalla(paneCrearCliente);
     }
 
     @FXML
     public void irAVerPedidos(ActionEvent actionEvent) {
-
+        cargarPedidos();
         mostrarPantalla(paneGestion);
     }
 
@@ -285,64 +314,226 @@ public class vistaPrincipalController {
     // botones de editar pedido
     @FXML
     public void seleccionEditGrano(ActionEvent actionEvent) {
+        nuevoCafeEdicion("grano");
     }
 
     @FXML
     public void seleccionEditMolido(ActionEvent actionEvent) {
+        nuevoCafeEdicion("molido");
     }
 
     @FXML
-    public void seleccionEditCapsula(ActionEvent actionEvent) {;
+    public void seleccionEditCapsula(ActionEvent actionEvent) {
+    nuevoCafeEdicion("capsula");
     }
 
     @FXML
     public void modificarOAgregar(ActionEvent actionEvent) {
+        if (pedidoEnEdicion == null) {
+            mostrarMensaje("Seleccione un pedido y pulse Editar pedido seleccionado");
+            return;
+        }
+        String mensaje;
+        try {
+            String nombre = txtEditarNombre.getText().trim();
+            String intensidadTexto = txtEditarIntensidad.getText().trim();
+            String cantidadTexto = txtEditarCantidad.getText().trim();
+            String origen = cmbEditarOrigen.getValue();
+            String opcion = cmbEditarOpcion.getValue();
+
+            if (nombre.isEmpty() || intensidadTexto.isEmpty() || cantidadTexto.isEmpty()
+                    || origen == null || opcion == null) {
+                mostrarMensaje("Complete todos los campos del cafe");
+                return;
+            }
+            int intensidad = Integer.parseInt(intensidadTexto);
+            int cantidad = Integer.parseInt(cantidadTexto);
+
+            Cafe nuevo = crearCafe(tipoEdicion, nombre, origen, intensidad, cantidad, opcion);
+
+            List<Cafe> nuevaLista = new ArrayList<>(cafesEdicion);
+            boolean modifica = (cafeEnEdicion != null);
+            if (modifica) {
+                nuevaLista.set(nuevaLista.indexOf(cafeEnEdicion), nuevo);
+            } else {
+                nuevaLista.add(nuevo);
+            }
+
+            repository.actualizarCafes(pedidoEnEdicion, nuevaLista);
+
+            cafesEdicion.setAll(pedidoEnEdicion.getListCafe());
+            cerrarFormularioEdicion();
+            mensaje = (modifica ? "Cafe modificado" : "Cafe agregado")
+                    + ". Nuevo total del pedido: $" + String.format("%,d", pedidoEnEdicion.valorTotal());
+        } catch (NumberFormatException e) {
+            mostrarMensaje("La intensidad y la cantidad deben ser numeros enteros");
+            return;
+        } catch (IllegalArgumentException | IllegalStateException e) {
+            mostrarMensaje(e.getMessage());
+            return;
+        } catch (SQLException e) {
+            String error = "Error de base de datos: " + e.getMessage();
+            cargarPedidos();
+            cerrarEdicion();
+            mostrarMensaje(error);
+            return;
+        }
+        tblPedidos.refresh();
+        mostrarMensaje(mensaje);
     }
 
     @FXML
     public void volverEdicion(ActionEvent actionEvent) {
+        cerrarFormularioEdicion();
     }
-
     @FXML
-    public void eliminarGrano(ActionEvent actionEvent) {
-    }
+    public void eliminarCafe(ActionEvent actionEvent) {
+        if (pedidoEnEdicion == null) {
+            mostrarMensaje("Seleccione un pedido y pulse Editar pedido seleccionado");
+            return;
+        }
+        Cafe seleccionado = lvCafesEdiciones.getSelectionModel().getSelectedItem();
+        if (seleccionado == null) {
+            mostrarMensaje("Seleccione un cafe de la lista");
+            return;
+        }
 
-    @FXML
-    public void eliminarMolido(ActionEvent actionEvent) {
-    }
+        List<Cafe> restantes = new ArrayList<>(cafesEdicion);
+        restantes.remove(seleccionado);
 
-    @FXML
-    public void eliminarCapsula(ActionEvent actionEvent) {
-    }
+        boolean eliminaPedido = restantes.isEmpty();
+        if (eliminaPedido) {
+            Alert confirmacion = new Alert(Alert.AlertType.CONFIRMATION);
+            confirmacion.setTitle("Eliminar cafe");
+            confirmacion.setHeaderText(null);
+            confirmacion.setContentText("¿Esta seguro de eliminar el unico cafe del pedido? Si lo hace, tambien se eliminara el pedido "
+                    + pedidoEnEdicion.getCodigoPedido() + ".");
+            Optional<ButtonType> respuesta = confirmacion.showAndWait();
+            if (!respuesta.isPresent() || respuesta.get() != ButtonType.OK) {
+                return;     // rechazado: no se cambia nada
+            }
+        }
 
+        String codigo = pedidoEnEdicion.getCodigoPedido();
+        String mensaje;
+        try {
+            if (eliminaPedido) {
+                repository.eliminarPedido(pedidoEnEdicion);
+                cargarPedidos();
+                cerrarEdicion();
+                mensaje = "Pedido " + codigo + " eliminado";
+            } else {
+                repository.actualizarCafes(pedidoEnEdicion, restantes);
+                cafesEdicion.setAll(pedidoEnEdicion.getListCafe());
+                cerrarFormularioEdicion();
+                tblPedidos.refresh();
+                mensaje = "Cafe eliminado. Nuevo total: $" + String.format("%,d", pedidoEnEdicion.valorTotal());
+            }
+        } catch (IllegalArgumentException | IllegalStateException e) {
+            mensaje = e.getMessage();
+        } catch (SQLException e) {
+            mensaje = "Error de base de datos: " + e.getMessage();
+            cargarPedidos();
+            cerrarEdicion();
+        }
+        mostrarMensaje(mensaje);
+    }
     @FXML
     public void cancelarEdicion(ActionEvent actionEvent) {
+        cerrarEdicion();
     }
 
     @FXML
     public void volverMenuGestion(ActionEvent actionEvent) {
-
+        cerrarEdicion();
+        tblPedidos.getSelectionModel().clearSelection();
         mostrarPantalla(paneMenu);
     }
     @FXML
     public void avanzarPedido(ActionEvent actionEvent) {
+        Pedido pedido = tblPedidos.getSelectionModel().getSelectedItem();
+        if (pedido == null) {
+            mostrarMensaje("Seleccione un pedido de la tabla");
+            return;
+        }
+        String codigo = pedido.getCodigoPedido();
+        String mensaje;
+        try {
+            repository.avanzarEstado(pedido);
+            mensaje = "Pedido " + codigo + " ahora esta en estado: " + pedido.getEstado();
+        } catch (IllegalArgumentException | IllegalStateException e) {
+            mensaje = e.getMessage();
+        } catch (SQLException e) {
+            mensaje = "Error de base de datos: " + e.getMessage();
+        }
+        cargarPedidos();
+        seleccionarPedido(codigo);
+        mostrarMensaje(mensaje);
     }
 
     @FXML
     public void eliminarPedido(ActionEvent actionEvent) {
+        Pedido pedido = tblPedidos.getSelectionModel().getSelectedItem();
+        if (pedido == null) {
+            mostrarMensaje("Seleccione un pedido de la tabla");
+            return;
+        }
+        Alert confirmacion = new Alert(Alert.AlertType.CONFIRMATION);
+        confirmacion.setTitle("Eliminar pedido");
+        confirmacion.setHeaderText(null);
+        confirmacion.setContentText("¿Eliminar el pedido " + pedido.getCodigoPedido()
+                + "? Esta accion no se puede deshacer.");
+        Optional<ButtonType> respuesta = confirmacion.showAndWait();
+        if (!respuesta.isPresent() || respuesta.get() != ButtonType.OK) {
+            return;
+        }
+
+        String codigo = pedido.getCodigoPedido();
+        String mensaje;
+        try {
+            repository.eliminarPedido(pedido);
+            mensaje = "Pedido " + codigo + " eliminado";
+        } catch (IllegalArgumentException | IllegalStateException e) {
+            mensaje = e.getMessage();
+        } catch (SQLException e) {
+            mensaje = "Error de base de datos: " + e.getMessage();
+        }
+        cargarPedidos();
+        seleccionarPedido(codigo);
+        mostrarMensaje(mensaje);
     }
 
     @FXML
     public void editarPedido(ActionEvent actionEvent) {
+        Pedido pedido = tblPedidos.getSelectionModel().getSelectedItem();
+        if (pedido == null) {
+            mostrarMensaje("Seleccione un pedido de la tabla");
+            return;
+        }
+        if (!pedido.esModificable()) {
+            mostrarMensaje("El pedido " + pedido.getCodigoPedido() + " esta Entregado y no se puede editar");
+            return;
+        }
+        pedidoEnEdicion = pedido;
+        cafeEnEdicion = null;
+        cafesEdicion.setAll(pedido.getListCafe());
+        tblPedidos.setDisable(true);          // evita cambiar de pedido mientras se edita
+        paneAcciones.setVisible(false);
+        btnEditarPedido.setDisable(true);
+        paneSeleccionCafe.setVisible(true);
+        hboxTipoEdicion.setVisible(true);
+        hboxDeEdicion.setVisible(false);
     }
 
 
     // metodos para mostrar los mensajes en la casilla de mensajes de la creacion de pedido
     private void mostrarMensaje(String mensaje) {
+
         txtAreaErrores.setText(mensaje);
     }
 
     private void limpiarMensaje() {
+
         txtAreaErrores.clear();
     }
 
@@ -407,5 +598,115 @@ public class vistaPrincipalController {
         cafesPedido.clear();
         prepararFormularioCafe("grano");
         limpiarMensaje();
+    }
+
+    //funcion para la tabla de pedidos
+    private void cargarPedidos() {
+        try {
+            pedidosTabla.setAll(repository.listarPedidos());
+        } catch (SQLException e) {
+            mostrarMensaje("Error de base de datos: " + e.getMessage());
+        }
+    }
+    private void actualizarPanelAcciones(Pedido pedido) {
+        if (pedido == null) {
+            paneAcciones.setVisible(false);
+            btnEditarPedido.setDisable(true);
+        } else {
+            paneAcciones.setVisible(true);
+            lblPedidoSeleccionado.setText("Pedido seleccionado: " + pedido.getCodigoPedido());
+            boolean modificable = pedido.esModificable();
+            btnEditarPedido.setDisable(!modificable);
+            btnAvanzarEstado.setDisable(!modificable);
+            btnEliminarPedido.setDisable(!modificable);
+        }
+    }
+    private void seleccionarPedido(String codigo) {
+        for (Pedido p : pedidosTabla) {
+            if (p.getCodigoPedido().equals(codigo)) {
+                tblPedidos.getSelectionModel().select(p);
+                return;
+            }
+        }
+    }
+    private void limpiarFormularioEdicion() {
+        txtEditarNombre.clear();
+        txtEditarIntensidad.clear();
+        txtEditarCantidad.clear();
+        cmbEditarOrigen.setValue(null);
+        cmbEditarOpcion.setValue(null);
+    }
+
+    private void cerrarEdicion() {
+        pedidoEnEdicion = null;
+        cafeEnEdicion = null;
+        cafesEdicion.clear();
+        limpiarFormularioEdicion();
+        paneSeleccionCafe.setVisible(false);
+        hboxTipoEdicion.setVisible(false);
+        hboxDeEdicion.setVisible(false);
+        tblPedidos.setDisable(false);
+        actualizarPanelAcciones(tblPedidos.getSelectionModel().getSelectedItem());
+    }
+    private void prepararFormularioEdicion(String tipo) {
+        tipoEdicion = tipo;
+        cmbEditarOpcion.getItems().clear();
+        if (tipo.equals("grano")) {
+            txtEditarCantidad.setPromptText("Peso en gramos");
+            cmbEditarOpcion.setPromptText("Nivel de tueste");
+            cmbEditarOpcion.getItems().addAll(CafeGrano.TIPOSTUESTE);
+        } else if (tipo.equals("molido")) {
+            txtEditarCantidad.setPromptText("Cantidad de bolsas");
+            cmbEditarOpcion.setPromptText("Tipo de molienda");
+            cmbEditarOpcion.getItems().addAll(CafeMolido.TIPOSMOLIDO);
+        } else {
+            txtEditarCantidad.setPromptText("Cantidad de cajas");
+            cmbEditarOpcion.setPromptText("Compatibilidad");
+            cmbEditarOpcion.getItems().addAll(Capsula.TIPOSCAPSULA);
+        }
+        hboxDeEdicion.setVisible(true);
+    }
+    private void nuevoCafeEdicion(String tipo) {
+        cafeEnEdicion = null;
+        lvCafesEdiciones.getSelectionModel().clearSelection();
+        limpiarFormularioEdicion();
+        prepararFormularioEdicion(tipo);
+    }
+    private void cargarCafeEnFormulario(Cafe cafe) {
+        cafeEnEdicion = cafe;
+        if (cafe instanceof CafeGrano) {
+            CafeGrano g = (CafeGrano) cafe;
+            prepararFormularioEdicion("grano");
+            txtEditarCantidad.setText(String.valueOf(g.getPesoEnGramos()));
+            cmbEditarOpcion.setValue(g.getNivelTueste());
+        } else if (cafe instanceof CafeMolido) {
+            CafeMolido m = (CafeMolido) cafe;
+            prepararFormularioEdicion("molido");
+            txtEditarCantidad.setText(String.valueOf(m.getCantidadBolsas()));
+            cmbEditarOpcion.setValue(m.getTipoMolienda());
+        } else if (cafe instanceof Capsula) {
+            Capsula c = (Capsula) cafe;
+            prepararFormularioEdicion("capsula");
+            txtEditarCantidad.setText(String.valueOf(c.getCantidadCapsulas()));
+            cmbEditarOpcion.setValue(c.getCompatibilidad());
+        }
+        txtEditarNombre.setText(cafe.getNombreCafe());
+        txtEditarIntensidad.setText(String.valueOf(cafe.getIntensidad()));
+        cmbEditarOrigen.setValue(cafe.getOrigen());
+    }
+    private Cafe crearCafe(String tipo, String nombre, String origen, int intensidad, int cantidad, String opcion) {
+        if (tipo.equals("grano")) {
+            return new CafeGrano(nombre, origen, intensidad, opcion, cantidad);
+        } else if (tipo.equals("molido")) {
+            return new CafeMolido(nombre, origen, intensidad, cantidad, opcion);
+        } else {
+            return new Capsula(nombre, origen, intensidad, cantidad, opcion);
+        }
+    }
+    private void cerrarFormularioEdicion() {
+        cafeEnEdicion = null;
+        lvCafesEdiciones.getSelectionModel().clearSelection();
+        limpiarFormularioEdicion();
+        hboxDeEdicion.setVisible(false);
     }
 }
